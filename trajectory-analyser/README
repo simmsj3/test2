@@ -1,0 +1,40 @@
+# Module 3: Global and Local Motion Analysis
+
+## Scientific Purpose
+
+This module analyzes the overall physical motion of the protein to understand its primary dynamic modes. Its goal is to distinguish between random thermal fluctuation and large-scale, coordinated (or "concerted") motions that are essential to the protein's function. It identifies both the dominant global "themes" of motion and the specific moments in time when the nature of the motion changes.
+
+---
+
+## Workflow and Scripts
+
+The analysis is performed by a single, powerful script that combines global and local analysis techniques:
+
+1.  **`ta_trajectory_analyser.py`**: The core script of this module.
+    *   **Function:** Reads the entire PDB trajectory, performs a robust global alignment, and then executes a multi-scale analysis.
+    *   **Analysis - Part 1 (Time-Resolved Mobility):** It calculates Root Mean Square Fluctuation (RMSF) in sliding windows across the trajectory to build a map of how residue flexibility changes over time.
+    *   **Analysis - Part 2 (Event Detection):** It compares the RMSF profile of each window to the next using cosine similarity. A sharp drop in similarity below a statistical threshold signifies a **`mobility_transition_event`**, a moment where the protein's fundamental pattern of motion has changed.
+    *   **Analysis - Part 3 (Global PCA):** It performs a single Principal Component Analysis (PCA) on the entire aligned trajectory. This identifies the dominant, collective motions (PC1, PC2, etc.) that account for the majority of the protein's variance.
+    *   **Analysis - Part 4 (Targeted Local PCA):** For each `mobility_transition_event` detected, it performs a separate, targeted PCA on the windows immediately before and after the event. It then compares these *local* motions to the *global* PCs to describe how the mechanism of motion changed during the event.
+
+---
+
+## Final Output
+
+The module produces one primary, LLM-ready summary file: **`trajectory_analysis_summary.json`**. This file contains two main sections:
+
+1.  **`mobility_transition_events`**: A list of the key moments in the simulation where the protein's dynamics significantly changed. Each event is enriched with a detailed **`local_pca_analysis`** that describes the dominant motions *before* and *after* the transition, and quantitatively compares them to the main global motions.
+2.  **`global_pca`**: A summary of the dominant collective motions of the entire protein. It includes:
+    *   `global_eigenvalues` and `explained_variance_ratio` to quantify the importance of each motion.
+    *   A frame-by-frame timeline of the protein's movement along the top 10 PCs (`projections_on_pcs`).
+    *   A human-readable description of the key residues that drive the top 3 most important global motions.
+
+---
+
+## Synergy with Other Tools
+
+This module provides the "big picture" context. It describes the fundamental "dance moves" of the protein. This information is crucial for interpreting the other, more localized analyses:
+
+*   **Cavity Analyser:** This is the most powerful link. We can create a 2D plot of the **`projections_on_pc1` vs. the cavity volume** for `stitched_0`. A strong correlation would be definitive proof that the protein's main global motion is the direct physical mechanism responsible for opening and closing its primary active/allosteric site.
+*   **Interaction Analyser:** We can investigate whether the breaking of a key "Dynamic Latch" is the trigger that allows the protein to begin moving along its primary principal component. For example, the `temporal_behavior` of a latch switching to "broken" at frame 20 might coincide with the start of a major ramp in the `projections_on_pc1` plot.
+*   **Secondary Structure Analyser:** We can check if the residues identified as the drivers of PC1 are located in regions that also exhibit structural instability (e.g., helix fraying). This would suggest that the **local unfolding is the "hinge" that enables the global motion.**

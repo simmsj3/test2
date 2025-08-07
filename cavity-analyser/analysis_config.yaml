@@ -1,0 +1,67 @@
+# =================================================================
+#            MASTER CONFIGURATION FOR CAVITY ANALYSIS
+# =================================================================
+# This file controls all paths, parameters, and settings for the
+# entire cavity analysis pipeline.
+
+# --- Core Paths ---
+pdb_directory: "/home/jsimms/linux/agent-toolsv2/cavity-contactsv4/traj"
+output_root_directory: "/home/jsimms/linux/agent-toolsv2/cavity-contactsv4/analysis_output"
+align_ref_pdb: "/home/jsimms/linux/agent-toolsv2/cavity-contactsv4/traj/file00000_cleaned_scwrl.pdb"
+
+# --- Run Identifier ---
+run_prefix: "cavity.analysis"
+
+# --- Filename Patterns ---
+pdb_prefix: "file"
+pdb_suffix: "_cleaned_scwrl.pdb"
+
+# --- External Tool Paths ---
+prepare_script: "/home/jsimms/bin/mgltools_x86_64Linux2_1.5.7/MGLToolsPckgs/AutoDockTools/Utilities24/prepare_receptor4.py"
+autosite_exec: "/home/jsimms/bin/ADFRsuite_x86_64Linux_1.0/bin/autosite"
+
+# --- Parameters for Initial Cavity Detection ---
+contact_distance: 3.0
+parallel_jobs: 6
+
+# --- Parameters for Cavity Tracking ---
+tracking_max_distance: 3.0
+volume_penalty_weight: 0.01
+
+# --- Parameters for Track Stitching ---
+stitching_jaccard_threshold: 0.6
+stitching_max_frame_gap: 5
+
+# --- Parameters for Final Analysis & Plotting ---
+analysis_min_lifespan: 10
+analysis_min_volume: 20.0
+
+# The window size for the moving average smoother. A larger value
+# results in a smoother plot. Must be an odd number (e.g., 3, 5, 7).
+# Set to 1 to disable smoothing.
+smoothing_window_size: 3
+
+# Probe radius for SASA calculation (default: 1.4 Angstroms).
+sasa_probe_radius: 1.4
+
+# The number of consecutive frames to consider a spike an outlier to be removed.
+# For example, a value of 1 will remove single-frame spikes.
+# Set to 0 to disable outlier removal.
+outlier_removal_window: 1
+
+# --- Parameters for Event Detection ---
+# The absolute volume (in Å^3) a cavity must exceed to be flagged.
+event_min_absolute_volume: 3000.0
+
+# The minimum relative volume change (as a decimal) between consecutive
+# frames to be flagged as a rapid "opening" or "closing" event.
+# 0.5 means a 50% change.
+event_min_relative_change: 0.5
+
+# The minimum number of residues that must enter AND exit the cavity
+# lining in a single frame to flag a "High Turnover" event.
+event_min_residue_turnover: 10
+
+# The minimum number of consecutive frames an event must last to be reported.
+# Set to 1 to report all events, including single-frame spikes.
+event_min_duration: 3

@@ -1,0 +1,41 @@
+# Module 1: Dynamic Cavity and Pocket Analysis
+
+## Scientific Purpose
+
+This module is designed to move beyond a static view of the protein structure by identifying, tracking, and characterizing dynamic pockets and cavities that form, change shape, and dissolve throughout a molecular dynamics trajectory. The primary goal is to pinpoint functionally significant cavities and describe their behavior in a quantitative, LLM-ready format.
+
+---
+
+## Workflow and Scripts
+
+The analysis is performed by a single, powerful script that synthesizes two methodologies:
+
+1.  **`ca_05_detect_events.py`**: The core script of this module.
+    *   **Function:** It reads a `stitched_cavities_analysis.json` file (the pre-processed output from the initial cavity tracking workflow).
+    *   **Analysis - Part 1 (Event Detection):** It scans every frame of every cavity track to detect a comprehensive set of "events" based on unbiased metrics. This includes:
+        *   **Spike Events:** Abrupt changes in volume, residue turnover, or shape (`Major Opening/Closing`).
+        *   **Trend Events:** Sustained, gradual changes in volume over a sliding window (`Sustained Opening/Closing Trend`).
+        *   **State Events:** The cavity existing in a state of large absolute volume or being maintained for a minimum duration.
+    *   **Analysis - Part 2 (Residue Profiling):** For each cavity track, it performs a deep dive on the lining residues to provide structural and chemical context. It calculates:
+        *   **Residue Occupancy:** The percentage of frames a residue is part of the lining.
+        *   **Role Classification:** Automatically classifies residues as `core` (structural), `dynamic` (gatekeepers), or `transient` (peripheral).
+        *   **Physicochemical Composition:** Calculates the average hydrophobic, polar, and charged character of the cavity lining.
+
+---
+
+## Final Output
+
+The module produces one primary, LLM-ready summary file: **`events_report_maintained.json`**. This file contains two main sections:
+
+1.  **`events`**: A sorted list of all significant dynamic events that occurred across all cavities. Each event is timestamped with its frame number and includes a detailed, human-readable description of what happened (e.g., "Volume increased by 2374 Å³ over 5 frames.").
+2.  **`track_summaries`**: A dictionary where each key is a cavity ID (e.g., `stitched_0`). The value is a detailed report on that cavity's static properties, including its residue role classifications and average chemical composition.
+
+---
+
+## Synergy with Other Tools
+
+This module provides the foundational "what" and "who" of the analysis. It tells us *what* major structural changes are happening (cavity opening/closing) and *who* the key residue players are (core vs. dynamic). The output is designed to be directly combined with other analyses to answer "how" and "why":
+
+*   **Interaction Analyser:** By correlating the `temporal_behavior` of a "Dynamic Latch" from the interaction summary with a `Sustained Opening Trend` event, we can hypothesize that the **breaking of a specific salt bridge is the trigger for the cavity opening.**
+*   **Trajectory Analyser:** By plotting the `projections_on_pc1` from the trajectory summary against the cavity volume, we can determine if the **dominant global motion of the protein is the physical mechanism** driving the opening and closing of a specific pocket.
+*   **Dielectric Analyser:** We can check if the "dynamic" residues identified here are also flagged as "environmentally dynamic," confirming that **the gatekeeper residues move into a more solvent-exposed environment** when the cavity opens.
